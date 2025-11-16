@@ -23,7 +23,5 @@ public class Comment
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    public Type Property { get; set; }
-
     public Post Post { get; set; }
 }
