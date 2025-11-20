@@ -16,5 +16,4 @@ public class PostItemCreateDto
 
     public string Author { get; set; } = "admin";
 
-    public ICollection<Comment> Comments { get; set; }
 }

@@ -13,7 +13,5 @@ public class PostItemUpdateDto
 
     public string Content { get; set; }
 
-    public string Author { get; set; }
-
-    public ICollection<Comment> Comments { get; set; }
+    public string Author { get; set; } = "admin";
 }

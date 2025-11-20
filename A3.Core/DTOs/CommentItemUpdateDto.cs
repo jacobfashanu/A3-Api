@@ -6,9 +6,6 @@ namespace A3.Core.DTOs;
 public class CommentItemUpdateDto
 {
 
-    [Required(ErrorMessage = "PostId is required")]
-    public int PostId { get; set; }
-
     [Required(ErrorMessage = "Name is required")]
     [StringLength(100, ErrorMessage = "Name cannot exceed 200 characters")]
     public string Name { get; set; }
@@ -21,5 +18,4 @@ public class CommentItemUpdateDto
     [StringLength(100, ErrorMessage = "Content cannot exceed 1000 characters")]
     public string Content { get; set; }
 
-    public Post Post { get; set; }
 }
