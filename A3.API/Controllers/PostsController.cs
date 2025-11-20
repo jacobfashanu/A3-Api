@@ -67,7 +67,7 @@ public class PostsController : ControllerBase
             Title = postDto.Title,
             Content = postDto.Content,
             Author = postDto.Author,
-            Comments = postDto.Comments
+            // Comments = postDto.Comments
         };
         var createdPost = await _repository.CreateAsync(post);
         return CreatedAtAction(
@@ -79,7 +79,7 @@ public class PostsController : ControllerBase
 
     // POST: api/posts/{postId}/comments
     [HttpPost("{postId}/comments")]
-public async Task<ActionResult<Comment>> AddCommentToPost(int postId, [FromBody] CommentItemCreateDto commentDto, [FromServices] ICommentRepository commentRepository)
+public async Task<ActionResult<Comment>> AddCommentToPost( int postId, [FromBody] CommentItemCreateDto commentDto, [FromServices] ICommentRepository commentRepository)
 {
     if (!ModelState.IsValid)
         return BadRequest(ModelState);
@@ -129,8 +129,8 @@ public async Task<ActionResult<Comment>> AddCommentToPost(int postId, [FromBody]
             Id = id,
             Title = postDto.Title,
             Content = postDto.Content,
-            Author = postDto.Author,
-            Comments = postDto.Comments
+            Author = postDto.Author
+            // Comments = postDto.Comments
         };
         var updatedPost = await _repository.UpdateAsync(post);
         return Ok(updatedPost);
@@ -159,7 +159,7 @@ JsonPatchDocument<Post> patchDoc)
         return Ok(post);
     }
 
-    // DELETE: api/tasks/{id}
+    // DELETE: api/posts/{id}
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeletePost(int id)
     {

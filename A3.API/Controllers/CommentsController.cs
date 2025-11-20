@@ -36,53 +36,28 @@ public class CommentsController : ControllerBase
         return Ok(comment);
     }
 
-    // Get: api/posts
-
-    // POST: api/comments
-    // [HttpPost]
-    // public async Task<ActionResult<Comment>> CreateComment([FromBody] CommentItemCreateDto commentDto)
-    // {
-    //     if (!ModelState.IsValid)
-    //         return BadRequest(ModelState);
-
-    //     var comment = new Comment
-    //     {
-    //         PostId = commentDto.PostId,
-    //         Name = commentDto.Name,
-    //         Email = commentDto.Email,
-    //         Content = commentDto.Content,
-    //         Post = commentDto.Post
-    //     };
-
-    //     var createdComment = await _repository.CreateAsync(comment);
-
-    //     return CreatedAtAction(nameof(GetCommentById), new { id = createdComment.Id }, createdComment);
-    // }
-
     // PUT: api/comments/{id}
     [HttpPut("{id}")]
-    public async Task<ActionResult<Comment>> UpdateComment(int id, [FromBody] CommentItemUpdateDto commentDto)
+    public async Task<ActionResult<Comment>> UpdateComment(int id, CommentItemUpdateDto commentDto)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        var exists = await _repository.ExistsAsync(id);
-        if (!exists)
+        var existingComment = await _repository.GetByIdAsync(id);
+        if (existingComment == null)
             return NotFound(new { message = $"Comment with ID {id} not found" });
 
-        var comment = new Comment
-        {
-            Id = id,
-            PostId = commentDto.PostId,
-            Name = commentDto.Name,
-            Email = commentDto.Email,
-            Content = commentDto.Content,
-            Post = commentDto.Post
-        };
+        // Only update fields that are allowed to change
+        existingComment.Name = commentDto.Name;
+        existingComment.Email = commentDto.Email;
+        existingComment.Content = commentDto.Content;
 
-        var updatedComment = await _repository.UpdateAsync(comment);
+        var updatedComment = await _repository.UpdateAsync(existingComment);
         return Ok(updatedComment);
     }
+
+
+
 
     // PATCH: api/comments/{id}
     [HttpPatch("{id}")]

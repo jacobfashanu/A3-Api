@@ -2,25 +2,34 @@ using Microsoft.EntityFrameworkCore;
 using A3.Core.Interfaces;
 using A3.Infrastructure.Data;
 using A3.Infrastructure.Repositories;
-// using Microsoft.AspNetCore.Mvc;                    
-// using Microsoft.AspNetCore.Mvc.NewtonsoftJson;
 
 var builder = WebApplication.CreateBuilder(args);
-// Add services to the container.
-builder.Services.AddControllers().AddNewtonsoftJson(); // Required for JSON Patch support
+
+// Add controllers + JSON Patch + Ignore reference loops
+builder.Services.AddControllers().AddNewtonsoftJson(options =>
+{
+    options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;
+});
+
 // Configure SQLite Database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
-// Register Repository
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Register Repositories
 builder.Services.AddScoped<IPostRepository, PostRepository>();
 builder.Services.AddScoped<ICommentRepository, CommentRepository>();
-var app = builder.Build();
 
+var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-app.MapOpenApi();
+    app.MapOpenApi();
 }
+
+// Authorization middleware
 app.UseAuthorization();
+
+// Map controller endpoints
 app.MapControllers();
+
 app.Run();
