@@ -17,12 +17,20 @@ public class PostRepository : IPostRepository
     }
     public async Task<IEnumerable<Post>> GetAllAsync()
     {
-        return await _context.Posts.ToListAsync();
+        return await _context.Posts
+            .Include(p => p.Comments)
+            .ToListAsync();
     }
+
+
     public async Task<Post?> GetByIdAsync(int id)
     {
-        return await _context.Posts.FindAsync(id);
+        return await _context.Posts
+            .Include(p => p.Comments)
+            .FirstOrDefaultAsync(p => p.Id == id);
     }
+
+
     public async Task<Post> CreateAsync(Post post)
     {
         post.CreatedAt = DateTime.UtcNow;
@@ -48,15 +56,28 @@ public class PostRepository : IPostRepository
     }
     public async Task<bool> DeleteAsync(int id)
     {
-        var post = await _context.Posts.FindAsync(id);
+        // Load the post and include its comments
+        var post = await _context.Posts
+            .Include(p => p.Comments)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
         if (post == null)
-        {
             return false;
+
+        // Remove all comments for this post
+        if (post.Comments != null && post.Comments.Any())
+        {
+            _context.Comments.RemoveRange(post.Comments);
         }
+
+        // Remove the post itself
         _context.Posts.Remove(post);
+
         await _context.SaveChangesAsync();
         return true;
     }
+
+
     public async Task<bool> ExistsAsync(int id)
     {
         return await _context.Posts.AnyAsync(t => t.Id == id);
